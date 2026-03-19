@@ -1,0 +1,131 @@
+<?php include __DIR__ . '/../../layout/header.php'; ?>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <?php include __DIR__ . '/../../layout/admin_sidebar.php'; ?>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Create New Quote</h2>
+                <a href="/admin/quotes" class="btn btn-secondary">Back</a>
+            </div>
+
+            <form action="/admin/quotes/store" method="POST">
+                <div class="card mb-4">
+                    <div class="card-header">Quote Details</div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Quote Subject / Title</label>
+                                <input type="text" name="subject" class="form-control" placeholder="e.g. Materials required for the wall (L.Ft - 750)">
+                                <div class="form-text">
+                                    Optional.
+                                    For lump-sum work (showing “- - amount”), prefix the description with <code>LS:</code> and set Qty = 1, Unit Price = amount.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Client Name</label>
+                                <input type="text" name="client_name" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Client Email</label>
+                                <input type="email" name="client_email" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+        <div class="card mb-4">
+            <div class="card-header">Materials / Items</div>
+            <div class="card-body">
+                <div id="items-container-materials">
+                    <div class="row mb-2 item-row">
+                        <div class="col-md-6">
+                            <input type="text" name="items[0][description]" class="form-control" placeholder="Description" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" name="items[0][quantity]" class="form-control" placeholder="Qty" value="1" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" step="0.01" name="items[0][price]" class="form-control" placeholder="Unit Price" required>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-success mt-2" onclick="addMaterialItem()">+ Add Item</button>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span>Work Fees (optional)</span>
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="workFeesNewPage" name="work_fees_new_page" value="1" checked>
+                    <label class="form-check-label small" for="workFeesNewPage">Start on new page</label>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="items-container-workfees"></div>
+                <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addWorkFeeItem()">+ Add Work Fee</button>
+                <div class="form-text mt-2">
+                    Tip: for a lump-sum line (Qty/Price show as “-”), use <code>LS: Your description</code>, Qty = 1, Unit Price = amount.
+                </div>
+            </div>
+        </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">Generate Quote</button>
+            </form>
+        </main>
+    </div>
+</div>
+
+<script>
+let materialIndex = 1;
+let workFeeIndex = 0;
+
+function addMaterialItem() {
+    const container = document.getElementById('items-container-materials');
+    const div = document.createElement('div');
+    div.className = 'row mb-2 item-row';
+    div.innerHTML = `
+        <div class="col-md-6">
+            <input type="text" name="items[${materialIndex}][description]" class="form-control" placeholder="Description">
+        </div>
+        <div class="col-md-3">
+            <input type="number" name="items[${materialIndex}][quantity]" class="form-control" placeholder="Qty" value="1">
+        </div>
+        <div class="col-md-3">
+            <input type="number" step="0.01" name="items[${materialIndex}][price]" class="form-control" placeholder="Unit Price">
+        </div>
+    `;
+    container.appendChild(div);
+    materialIndex++;
+}
+
+function addWorkFeeItem() {
+    const container = document.getElementById('items-container-workfees');
+    const div = document.createElement('div');
+    div.className = 'row mb-2 item-row';
+    div.innerHTML = `
+        <div class="col-md-5">
+            <input type="text" name="work_items[${workFeeIndex}][description]" class="form-control" placeholder="Work fee description (or LS: ... )">
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="work_items[${workFeeIndex}][quantity]" class="form-control" placeholder="Qty" value="1">
+        </div>
+        <div class="col-md-2">
+            <select name="work_items[${workFeeIndex}][qty_unit]" class="form-select">
+                <option value="">(no unit)</option>
+                <option value="Cu Ft.">Cu Ft.</option>
+                <option value="L Ft.">L Ft.</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="number" step="0.01" name="work_items[${workFeeIndex}][price]" class="form-control" placeholder="Unit Price / Amount">
+        </div>
+    `;
+    container.appendChild(div);
+    workFeeIndex++;
+}
+</script>
+
+<?php include __DIR__ . '/../../layout/footer.php'; ?>
